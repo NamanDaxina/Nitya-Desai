@@ -1,0 +1,14 @@
+
+{
+  "name": "nitya-portfolio-project",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/portfolio",
+    "apps/admin"
+  ],
+  "scripts": {
+    "dev:portfolio": "npm run dev --workspace=nitya-portfolio",
+    "build:portfolio": "npm run build --workspace=nitya-portfolio"
+  }
+}
