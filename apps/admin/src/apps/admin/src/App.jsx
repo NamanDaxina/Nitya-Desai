@@ -2,18 +2,40 @@
 import React, { useState } from "react";
 
 const initialProjects = [
-  { id: 1, name: "Lane Following Robot", category: "Robotics", status: "In Progress" },
-  { id: 2, name: "Voice Controlled LED", category: "IoT", status: "Completed" },
-  { id: 3, name: "Virtual Mouse", category: "Computer Vision", status: "In Progress" }
+  {
+    id: 1,
+    name: "Lane Following Robot",
+    category: "Robotics",
+    status: "In Progress"
+  },
+  {
+    id: 2,
+    name: "Voice Controlled LED",
+    category: "IoT",
+    status: "Completed"
+  },
+  {
+    id: 3,
+    name: "Virtual Mouse",
+    category: "Computer Vision",
+    status: "In Progress"
+  }
 ];
+
+function getSavedProjects() {
+  try {
+    const saved = localStorage.getItem("nitya_projects");
+    return saved ? JSON.parse(saved) : initialProjects;
+  } catch {
+    return initialProjects;
+  }
+}
 
 function App() {
   const [active, setActive] = useState("Overview");
-  const [projects, setProjects] = useState(() =>
-    JSON.parse(localStorage.getItem("nitya_projects") || "null") || initialProjects
-  );
-
+  const [projects, setProjects] = useState(getSavedProjects);
   const [newProject, setNewProject] = useState("");
+  const [newCategory, setNewCategory] = useState("");
 
   function saveProjects(updated) {
     setProjects(updated);
@@ -23,20 +45,45 @@ function App() {
   function addProject() {
     if (!newProject.trim()) return;
 
-    saveProjects([
-      ...projects,
-      {
-        id: Date.now(),
-        name: newProject,
-        category: "General",
-        status: "In Progress"
-      }
-    ]);
+    const project = {
+      id: Date.now(),
+      name: newProject.trim(),
+      category: newCategory.trim() || "General",
+      status: "In Progress"
+    };
 
+    saveProjects([...projects, project]);
     setNewProject("");
+    setNewCategory("");
+  }
+
+  function editProject(project) {
+    const name = prompt("Enter project name:", project.name);
+    if (name === null || !name.trim()) return;
+
+    const category = prompt(
+      "Enter project category:",
+      project.category
+    );
+
+    if (category === null || !category.trim()) return;
+
+    const updated = projects.map(p =>
+      p.id === project.id
+        ? {
+            ...p,
+            name: name.trim(),
+            category: category.trim()
+          }
+        : p
+    );
+
+    saveProjects(updated);
   }
 
   function deleteProject(id) {
+    if (!window.confirm("Delete this project?")) return;
+
     saveProjects(projects.filter(project => project.id !== id));
   }
 
@@ -44,6 +91,7 @@ function App() {
 
   return (
     <div className="dashboard">
+
       <aside className="sidebar">
         <h2 className="brand">N<span>.</span> ADMIN</h2>
 
@@ -52,7 +100,11 @@ function App() {
         {menu.map(item => (
           <button
             key={item}
-            className={active === item ? "menu-item active" : "menu-item"}
+            className={
+              active === item
+                ? "menu-item active"
+                : "menu-item"
+            }
             onClick={() => setActive(item)}
           >
             {item}
@@ -67,11 +119,15 @@ function App() {
       </aside>
 
       <main className="main">
+
         <header className="topbar">
           <div>
-            <p className="breadcrumb">WORKSPACE / {active.toUpperCase()}</p>
+            <p className="breadcrumb">
+              WORKSPACE / {active.toUpperCase()}
+            </p>
             <h1>{active}</h1>
           </div>
+
           <div className="profile">ND</div>
         </header>
 
@@ -80,10 +136,13 @@ function App() {
             <section className="welcome">
               <p>CONTROL CENTER</p>
               <h2>Welcome to your dashboard.</h2>
-              <span>Manage your portfolio from one place.</span>
+              <span>
+                Manage your portfolio from one place.
+              </span>
             </section>
 
             <section className="stats">
+
               <article className="stat-card">
                 <span>Total Projects</span>
                 <h2>{projects.length}</h2>
@@ -91,24 +150,37 @@ function App() {
 
               <article className="stat-card">
                 <span>Completed</span>
-                <h2>{projects.filter(p => p.status === "Completed").length}</h2>
+                <h2>
+                  {projects.filter(
+                    p => p.status === "Completed"
+                  ).length}
+                </h2>
               </article>
 
               <article className="stat-card">
                 <span>In Progress</span>
-                <h2>{projects.filter(p => p.status === "In Progress").length}</h2>
+                <h2>
+                  {projects.filter(
+                    p => p.status === "In Progress"
+                  ).length}
+                </h2>
               </article>
+
             </section>
 
             <section className="panel">
               <h3>Recent Projects</h3>
+
               {projects.slice(0, 5).map(project => (
                 <div className="project-row" key={project.id}>
                   <div>
                     <strong>{project.name}</strong>
                     <p>{project.category}</p>
                   </div>
-                  <span className="status">{project.status}</span>
+
+                  <span className="status">
+                    {project.status}
+                  </span>
                 </div>
               ))}
             </section>
@@ -117,32 +189,61 @@ function App() {
 
         {active === "Projects" && (
           <section className="panel">
+
             <h3>Project Management</h3>
-            <p className="muted">Add and manage portfolio projects.</p>
+
+            <p className="muted">
+              Add, edit and manage portfolio projects.
+            </p>
 
             <div className="add-project">
+
               <input
                 value={newProject}
                 onChange={e => setNewProject(e.target.value)}
-                placeholder="Enter project name"
+                placeholder="Project name"
               />
-              <button onClick={addProject}>+ Add Project</button>
+
+              <input
+                value={newCategory}
+                onChange={e => setNewCategory(e.target.value)}
+                placeholder="Category"
+              />
+
+              <button onClick={addProject}>
+                + Add Project
+              </button>
+
             </div>
 
             {projects.map(project => (
               <div className="project-row" key={project.id}>
+
                 <div>
                   <strong>{project.name}</strong>
                   <p>{project.category}</p>
                 </div>
-                <button
-                  className="delete-btn"
-                  onClick={() => deleteProject(project.id)}
-                >
-                  Delete
-                </button>
+
+                <div className="project-actions">
+
+                  <button
+                    onClick={() => editProject(project)}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    className="delete-btn"
+                    onClick={() => deleteProject(project.id)}
+                  >
+                    Delete
+                  </button>
+
+                </div>
+
               </div>
             ))}
+
           </section>
         )}
 
@@ -150,8 +251,8 @@ function App() {
           <section className="panel">
             <h3>Messages</h3>
             <p className="muted">
-              Contact form messages will be displayed here when we connect
-              the portfolio contact form using local browser storage.
+              Contact messages will appear here after
+              we connect the portfolio contact form.
             </p>
           </section>
         )}
@@ -159,11 +260,14 @@ function App() {
         {active === "Settings" && (
           <section className="panel">
             <h3>Dashboard Settings</h3>
-            <p className="muted">Nitya Desai Portfolio Administration</p>
+            <p className="muted">
+              Nitya Desai Portfolio Administration
+            </p>
             <p>Version 1.0.0</p>
             <p>Storage: Browser Local Storage</p>
           </section>
         )}
+
       </main>
     </div>
   );
